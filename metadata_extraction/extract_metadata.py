@@ -9,22 +9,44 @@ SELECTED_TAGS = [
     "ExifImageWidth",
     "ExifImageHeight",
     "Orientation",
-    "ColorSpace"
+    "ColorSpace",
 ]
 
-def extract_metadata(image_path):
-    image = Image.open(image_path)
-    exif_data = image._getexif()
-    metadata = {}
+EXIF_IFD_TAG = 0x8769
 
-    # Initialize all fields as missing
-    for tag in SELECTED_TAGS:
-        metadata[tag] = None
 
-    if exif_data:
+def _normalize_value(value):
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="ignore").strip("\x00 ").strip() or None
+    if isinstance(value, (int, float)):
+        return value
+    text = str(value).strip("\x00 ").strip()
+    return text or None
+
+
+def extract_metadata(image_source):
+    """Extract selected EXIF tags from an image path or file-like object."""
+    metadata = {tag: None for tag in SELECTED_TAGS}
+
+    with Image.open(image_source) as image:
+        exif_data = image.getexif()
+        if not exif_data:
+            return metadata
+
         for tag_id, value in exif_data.items():
             tag = TAGS.get(tag_id, tag_id)
-            if tag in SELECTED_TAGS:
-                metadata[tag] = value
+            if tag in metadata:
+                metadata[tag] = _normalize_value(value)
+
+        exif_ifd = exif_data.get_ifd(EXIF_IFD_TAG)
+        if exif_ifd:
+            for tag_id, value in exif_ifd.items():
+                tag = TAGS.get(tag_id, tag_id)
+                if tag in metadata and metadata[tag] is None:
+                    metadata[tag] = _normalize_value(value)
+                elif tag == "DateTimeOriginal" and metadata["DateTime"] is None:
+                    metadata["DateTime"] = _normalize_value(value)
 
     return metadata

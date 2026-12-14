@@ -2,12 +2,13 @@
 __pycache__/
 *.pyc
 
-# Data and results
+# Data, uploads, and local artifacts
 dataset/
 results/*.csv
-results/*.pkl
 web_app/uploads/
+structure.txt
 
 # Environment
 venv/
+.venv/
 .env

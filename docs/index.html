@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Content Authenticity Detector — Metadata Forensics</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Client-Side ML • Random Forest (100 Trees)</div>
+      <h1>AI Content Authenticity Detector</h1>
+      <p class="subtitle">
+        Inspect image EXIF metadata and classify whether an image is likely
+        <strong>Real</strong> or <strong>AI-Generated</strong>. Runs 100% in your
+        browser — no images are uploaded to any server.
+      </p>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Input -->
+      <section class="card">
+        <h2>Upload Image</h2>
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">🖼️</div>
+          <p><strong>Drop an image here</strong> or click to browse</p>
+          <small>Supports JPEG, PNG, TIFF (best with original unstripped files)</small>
+          <input id="file-input" type="file" accept="image/*" hidden />
+        </div>
+
+        <div id="preview-wrap" class="preview-wrap">
+          <img id="preview-img" class="preview-img" alt="Uploaded image preview" />
+          <div id="file-meta" class="file-meta"></div>
+        </div>
+
+        <div class="samples">
+          <span class="samples-label">Or test with sample metadata profiles:</span>
+          <div class="sample-buttons">
+            <button type="button" class="btn-chip" data-sample="dslr">Canon DSLR (Real)</button>
+            <button type="button" class="btn-chip" data-sample="smartphone">iPhone 15 Pro (Real)</button>
+            <button type="button" class="btn-chip" data-sample="ai_clean">Midjourney (No EXIF)</button>
+            <button type="button" class="btn-chip" data-sample="ai_software">Stable Diffusion PNG</button>
+          </div>
+        </div>
+
+        <div class="notice">
+          <strong>Note:</strong> Social media platforms and messaging apps strip EXIF
+          metadata on upload. Metadata-only models work best on original camera or
+          generator exports.
+        </div>
+      </section>
+
+      <!-- Right Column: Analysis -->
+      <section class="card">
+        <h2>Forensic Analysis</h2>
+
+        <div id="empty-state" class="empty-state">
+          Upload an image or choose a sample profile on the left to inspect its
+          EXIF tags and Random Forest classification.
+        </div>
+
+        <div id="results-content" style="display: none;">
+          <div id="verdict-box" class="verdict-box">
+            <div class="verdict-header">
+              <span id="verdict-title" class="verdict-title"></span>
+              <span id="confidence-pill" class="confidence-pill"></span>
+            </div>
+            <div class="bar-track">
+              <div id="bar-fill" class="bar-fill" style="width: 0%"></div>
+            </div>
+            <p id="verdict-note" class="verdict-note"></p>
+          </div>
+
+          <div class="section-title">Extracted EXIF Metadata</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tag</th>
+                  <th>Value</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="metadata-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="section-title">Model Feature Vector (8 Features)</div>
+          <div id="feature-pills" class="feature-pills"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        Built with Python, Scikit-learn, and Vanilla JS •
+        <a href="https://github.com/Ram-nishal/ai-content-authenticity-detector-using-metadata" target="_blank" rel="noopener">
+          View Source on GitHub
+        </a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
